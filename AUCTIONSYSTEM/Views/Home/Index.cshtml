@@ -1,0 +1,602 @@
+﻿@* @{
+    ViewData["Title"] = "Auction Home";
+}
+
+<div class="container mt-5">
+
+    <div class="text-center mb-5">
+        <h1 class="display-4 fw-bold">Welcome to AUCTIONSYSTEM</h1>
+        <p class="lead text-muted">
+            Buy, Sell, and Bid on the best items in real-time auctions.
+        </p>
+        <a class="btn btn-primary btn-lg mt-3" href="/Auction/Index">Browse Auctions</a>
+    </div>
+
+    <hr />
+
+    <div class="row text-center mt-4">
+
+        <div class="col-md-4">
+            <div class="p-4 border rounded shadow-sm">
+                <h3 class="fw-bold">Start Selling</h3>
+                <p>Upload your items and let buyers bid on them.</p>
+                <a class="btn btn-success" href="/Auction/Create">Create Auction</a>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="p-4 border rounded shadow-sm">
+                <h3 class="fw-bold">Join Auctions</h3>
+                <p>Bid in live auctions and win exciting items.</p>
+                <a class="btn btn-primary" href="/Auction/Index">View Auctions</a>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="p-4 border rounded shadow-sm">
+                <h3 class="fw-bold">Secure Payments</h3>
+                <p>Your transactions are safe and protected.</p>
+                <a class="btn btn-dark" href="/Home/Privacy">Learn More</a>
+            </div>
+        </div>
+
+    </div>
+</div> *@
+@* <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AUCTIONSYSTEM - Bid on Your Favorite Items Today</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Custom config for color/font -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'primary': '#007bff', // Bootstrap primary blue
+                        'secondary': '#6c757d',
+                        'accent': '#ffc107', // Gold/Yellow accent
+                        'dark-bg': '#1f2937', // Dark gray for footer/sections
+                        'light-bg': '#f9fafb',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Ensures smooth scroll for navigation links */
+        html {
+            scroll-behavior: smooth;
+        }
+        /* Custom hover effect for buttons */
+        .btn-hover {
+            transition: all 0.3s ease;
+        }
+
+            .btn-hover:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            }
+        /* Style for the social media icons */
+        .social-icon {
+            transition: transform 0.2s ease;
+        }
+
+            .social-icon:hover {
+                transform: scale(1.1);
+            }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet">
+</head>
+<body class="font-sans text-gray-800">
+
+    <!-- 1. Header / Navbar -->
+    <header class="sticky top-0 z-50 bg-white shadow-lg">
+        <nav class="container mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between h-20">
+            <!-- Logo -->
+            <a href="#home" class="text-3xl font-extrabold text-primary tracking-tight">AUCTIONSYSTEM</a>
+
+            <!-- Menu Links (Hidden on mobile, centered on desktop) -->
+            <div class="hidden lg:flex flex-grow justify-center space-x-8">
+                <a href="#home" class="text-gray-600 hover:text-primary transition duration-300">Home</a>
+                <a href="#auctions" class="text-gray-600 hover:text-primary transition duration-300">Auctions</a>
+                <a href="#create" class="text-gray-600 hover:text-primary transition duration-300">Create Auction</a>
+                <a href="#about" class="text-gray-600 hover:text-primary transition duration-300">About</a>
+                <a href="#contact" class="text-gray-600 hover:text-primary transition duration-300">Contact</a>
+            </div>
+
+            <!-- User Links (Right side) -->
+            <div class="flex items-center space-x-4">
+                <!-- Authentication Status Placeholder -->
+                <div id="auth-status" class="flex space-x-4">
+                    <!-- Placeholder: Logged Out -->
+                    <a href="/Account/Login" class="text-gray-600 hover:text-primary transition duration-300">Login</a>
+                    <a href="/Account/Register" class="px-4 py-2 bg-primary text-white font-semibold rounded-lg hover:bg-blue-700 transition duration-300 btn-hover">Register</a>
+                </div>
+                <!-- Placeholder: Logged In (Uncomment to test logged-in state) -->
+                <!--
+                <div class="relative group">
+                    <button class="flex items-center space-x-2 text-gray-800 hover:text-primary">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5.121 17.804A13.937 13.937 0 0112 16c2.5 0 4.847.655 6.879 1.804M15 10a3 3 0 11-6 0 3 3 0 016 0zm6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        <span class="hidden sm:inline">User Profile</span>
+                    </button>
+                    <div class="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-xl py-2 opacity-0 group-hover:opacity-100 transition duration-200 pointer-events-none group-hover:pointer-events-auto">
+                        <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Profile</a>
+                        <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">My Bids</a>
+                        <form action="/Account/Logout" method="post"><button type="submit" class="block w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50">Logout</button></form>
+                    </div>
+                </div>
+                -->
+            </div>
+
+            <!-- Mobile Menu Toggle (Only visible on smaller screens) -->
+            <button class="lg:hidden text-gray-600 hover:text-primary ml-4" onclick="toggleMenu()">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path></svg>
+            </button>
+        </nav>
+        <!-- Mobile Menu (Hidden by default) -->
+        <div id="mobile-menu" class="lg:hidden hidden bg-white shadow-inner pb-4">
+            <a href="#home" class="block px-4 py-2 text-gray-700 hover:bg-gray-100">Home</a>
+            <a href="#auctions" class="block px-4 py-2 text-gray-700 hover:bg-gray-100">Auctions</a>
+            <a href="#create" class="block px-4 py-2 text-gray-700 hover:bg-gray-100">Create Auction</a>
+            <a href="#about" class="block px-4 py-2 text-gray-700 hover:bg-gray-100">About</a>
+            <a href="#contact" class="block px-4 py-2 text-gray-700 hover:bg-gray-100">Contact</a>
+            <a href="/Account/Login" class="block px-4 py-2 text-gray-700 hover:bg-gray-100 mt-2 border-t">Login</a>
+            <a href="/Account/Register" class="block px-4 py-2 text-primary hover:bg-gray-100">Register</a>
+        </div>
+    </header>
+
+    <!-- 2. Hero Section -->
+    <section id="home" class="relative bg-dark-bg text-white py-20 md:py-32 overflow-hidden" style="background-image: url('https://placehold.co/1200x600/1f2937/ffffff?text=Auction+Background'); background-size: cover; background-position: center;">
+        <div class="absolute inset-0 bg-black opacity-60"></div>
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
+            <h1 class="text-4xl md:text-6xl font-extrabold mb-4 leading-tight">Bid on Your Favorite Items Today!</h1>
+            <p class="text-xl md:text-2xl text-gray-300 mb-8 max-w-3xl mx-auto">Discover unique treasures and set your own price in real-time, secured auctions.</p>
+            <div class="flex flex-col sm:flex-row justify-center space-y-4 sm:space-y-0 sm:space-x-6">
+                <a href="#auctions" class="px-8 py-3 text-lg font-semibold bg-accent text-dark-bg rounded-lg hover:bg-yellow-400 transition duration-300 btn-hover shadow-lg">Explore Auctions</a>
+                <a href="#create" class="px-8 py-3 text-lg font-semibold bg-primary text-white border border-primary rounded-lg hover:bg-blue-700 transition duration-300 btn-hover shadow-lg">Create Auction</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- 4. How It Works / Info Section -->
+    <section id="about" class="py-16 bg-light-bg">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <h2 class="text-3xl font-bold text-center mb-12">Simple Steps to Start Bidding</h2>
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-10">
+                <!-- Step 1 -->
+                <div class="text-center p-6 bg-white rounded-xl shadow-md transition duration-300 hover:shadow-xl">
+                    <div class="text-primary mb-4">
+                        <svg class="w-12 h-12 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM12 17H5a2 2 0 00-2 2v2h18v-2a2 2 0 00-2-2h-5z"></path></svg>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-3">1. Register</h3>
+                    <p class="text-gray-600">Create your free account in seconds to start bidding or selling.</p>
+                </div>
+                <!-- Step 2 -->
+                <div class="text-center p-6 bg-white rounded-xl shadow-md transition duration-300 hover:shadow-xl">
+                    <div class="text-primary mb-4">
+                        <svg class="w-12 h-12 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-3">2. Browse Auctions</h3>
+                    <p class="text-gray-600">Filter and explore thousands of live auctions across all categories.</p>
+                </div>
+                <!-- Step 3 -->
+                <div class="text-center p-6 bg-white rounded-xl shadow-md transition duration-300 hover:shadow-xl">
+                    <div class="text-primary mb-4">
+                        <svg class="w-12 h-12 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2l-2 4h10l-2-4h2a2 2 0 002-2V9z"></path></svg>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-3">3. Place Your Bid</h3>
+                    <p class="text-gray-600">Submit your maximum bid and let our system handle the rest.</p>
+                </div>
+                <!-- Step 4 -->
+                <div class="text-center p-6 bg-white rounded-xl shadow-md transition duration-300 hover:shadow-xl">
+                    <div class="text-primary mb-4">
+                        <svg class="w-12 h-12 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-3">4. Win & Checkout</h3>
+                    <p class="text-gray-600">Complete your transaction securely after winning your item.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. Auctions Section (Mock Data) -->
+    <section id="auctions" class="py-16">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <h2 class="text-3xl font-bold text-center mb-10">Live Auctions Ending Soon</h2>
+
+            <!-- Filter & Sort Bar -->
+            <div class="flex flex-col md:flex-row justify-between items-center bg-gray-100 p-4 rounded-lg mb-8 shadow-inner">
+                <div class="mb-4 md:mb-0">
+                    <span class="font-semibold text-gray-700">Filter By:</span>
+                    <select class="ml-2 p-2 border border-gray-300 rounded-lg">
+                        <option>All Categories</option>
+                        <option>Electronics</option>
+                        <option>Art</option>
+                        <option>Vehicles</option>
+                    </select>
+                </div>
+                <div>
+                    <span class="font-semibold text-gray-700">Sort By:</span>
+                    <select class="ml-2 p-2 border border-gray-300 rounded-lg">
+                        <option>Ending Soonest</option>
+                        <option>Highest Price</option>
+                        <option>Newest Listings</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Auction Grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
+                <!-- Mock Auction Card 1 -->
+                <div class="bg-white rounded-xl shadow-lg overflow-hidden border border-gray-200 hover:shadow-2xl transition duration-300">
+                    <img src="https://placehold.co/600x400/007bff/ffffff?text=Vintage+Watch" alt="Vintage Watch" class="w-full h-48 object-cover">
+                    <div class="p-4">
+                        <h3 class="text-xl font-semibold text-gray-900 truncate mb-2">Classic Chronometer Watch</h3>
+                        <p class="text-sm text-gray-500 mb-3">Time left: <span class="font-bold text-red-500">01h 30m 15s</span></p>
+                        <div class="flex justify-between items-center mb-4">
+                            <span class="text-lg font-bold text-primary">Current Bid: $5,120</span>
+                        </div>
+                        <button class="w-full py-2 bg-accent text-dark-bg font-semibold rounded-lg hover:bg-yellow-400 transition duration-300 btn-hover">Bid Now</button>
+                    </div>
+                </div>
+
+                <!-- Mock Auction Card 2 -->
+                <div class="bg-white rounded-xl shadow-lg overflow-hidden border border-gray-200 hover:shadow-2xl transition duration-300">
+                    <img src="https://placehold.co/600x400/ffc107/000000?text=Modern+Art" alt="Modern Art" class="w-full h-48 object-cover">
+                    <div class="p-4">
+                        <h3 class="text-xl font-semibold text-gray-900 truncate mb-2">Abstract Oil Painting</h3>
+                        <p class="text-sm text-gray-500 mb-3">Time left: <span class="font-bold text-red-500">04h 12m 05s</span></p>
+                        <div class="flex justify-between items-center mb-4">
+                            <span class="text-lg font-bold text-primary">Current Bid: $850</span>
+                        </div>
+                        <button class="w-full py-2 bg-accent text-dark-bg font-semibold rounded-lg hover:bg-yellow-400 transition duration-300 btn-hover">Bid Now</button>
+                    </div>
+                </div>
+
+                <!-- Mock Auction Card 3 (Example of low bid) -->
+                <div class="bg-white rounded-xl shadow-lg overflow-hidden border border-gray-200 hover:shadow-2xl transition duration-300">
+                    <img src="https://placehold.co/600x400/6c757d/ffffff?text=Rare+Coin" alt="Rare Coin" class="w-full h-48 object-cover">
+                    <div class="p-4">
+                        <h3 class="text-xl font-semibold text-gray-900 truncate mb-2">1909 Rare Penny</h3>
+                        <p class="text-sm text-gray-500 mb-3">Time left: <span class="font-bold text-red-500">12h 59m 01s</span></p>
+                        <div class="flex justify-between items-center mb-4">
+                            <span class="text-lg font-bold text-primary">Current Bid: $1,200</span>
+                        </div>
+                        <button class="w-full py-2 bg-accent text-dark-bg font-semibold rounded-lg hover:bg-yellow-400 transition duration-300 btn-hover">Bid Now</button>
+                    </div>
+                </div>
+
+                <!-- Mock Auction Card 4 -->
+                <div class="bg-white rounded-xl shadow-lg overflow-hidden border border-gray-200 hover:shadow-2xl transition duration-300">
+                    <img src="https://placehold.co/600x400/dc3545/ffffff?text=Gaming+PC" alt="Gaming PC" class="w-full h-48 object-cover">
+                    <div class="p-4">
+                        <h3 class="text-xl font-semibold text-gray-900 truncate mb-2">High-End Gaming PC</h3>
+                        <p class="text-sm text-gray-500 mb-3">Time left: <span class="font-bold text-red-500">07h 45m 22s</span></p>
+                        <div class="flex justify-between items-center mb-4">
+                            <span class="text-lg font-bold text-primary">Current Bid: $2,800</span>
+                        </div>
+                        <button class="w-full py-2 bg-accent text-dark-bg font-semibold rounded-lg hover:bg-yellow-400 transition duration-300 btn-hover">Bid Now</button>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="text-center mt-12">
+                <a href="#auctions" class="px-8 py-4 text-lg font-semibold bg-primary text-white rounded-lg hover:bg-blue-700 transition duration-300 btn-hover shadow-md">View All Auctions</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- 5. Testimonials / Reviews Section -->
+    <section class="py-16 bg-gray-100">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <h2 class="text-3xl font-bold text-center mb-12">What Our Users Say</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- Testimonial 1 -->
+                <div class="bg-white p-6 rounded-xl shadow-md border-t-4 border-accent">
+                    <p class="italic text-gray-700 mb-4">"Winning my dream collectible was seamless! The bidding interface is lightning fast and totally reliable. Highly recommend."</p>
+                    <div class="font-semibold text-primary">— Sarah M., Collector</div>
+                </div>
+                <!-- Testimonial 2 -->
+                <div class="bg-white p-6 rounded-xl shadow-md border-t-4 border-accent">
+                    <p class="italic text-gray-700 mb-4">"The best platform for selling rare items. Creating the listing was easy, and the traffic was incredible. Fast and secure payment."</p>
+                    <div class="font-semibold text-primary">— John P., Seller</div>
+                </div>
+                <!-- Testimonial 3 -->
+                <div class="bg-white p-6 rounded-xl shadow-md border-t-4 border-accent">
+                    <p class="italic text-gray-700 mb-4">"I appreciate the transparency and the live updates. I always know exactly where I stand in the bidding process."</p>
+                    <div class="font-semibold text-primary">— Alex T., Enthusiast</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 6. Footer -->
+    <footer class="bg-dark-bg text-white py-12" id="contact">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-8 border-b border-gray-700 pb-8 mb-8">
+
+                <!-- Brand Info -->
+                <div>
+                    <h4 class="text-2xl font-extrabold text-primary mb-3">AUCTIONSYSTEM</h4>
+                    <p class="text-gray-400 text-sm">Real-time auctions, secure transactions, and verified users.</p>
+                </div>
+
+                <!-- Quick Links -->
+                <div>
+                    <h5 class="font-bold text-lg mb-4">Quick Links</h5>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><a href="#home" class="hover:text-white transition duration-200">Home</a></li>
+                        <li><a href="#auctions" class="hover:text-white transition duration-200">Live Auctions</a></li>
+                        <li><a href="#about" class="hover:text-white transition duration-200">How It Works</a></li>
+                        <li><a href="/Home/Privacy" class="hover:text-white transition duration-200">Privacy Policy</a></li>
+                    </ul>
+                </div>
+
+                <!-- Support & Contact -->
+                <div>
+                    <h5 class="font-bold text-lg mb-4">Support</h5>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><a href="#contact" class="hover:text-white transition duration-200">Contact Us</a></li>
+                        <li><a href="#" class="hover:text-white transition duration-200">FAQ</a></li>
+                        <li><a href="#" class="hover:text-white transition duration-200">Terms of Service</a></li>
+                    </ul>
+                </div>
+
+                <!-- Newsletter & Social -->
+                <div>
+                    <h5 class="font-bold text-lg mb-4">Stay Connected</h5>
+                    <p class="text-gray-400 mb-4 text-sm">Subscribe for auction alerts and news.</p>
+                    <form>
+                        <input type="email" placeholder="Your Email" class="w-full p-2 rounded-lg bg-gray-700 border border-gray-600 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary mb-3">
+                        <button type="submit" class="w-full py-2 bg-primary rounded-lg font-semibold hover:bg-blue-600 transition duration-300">Subscribe</button>
+                    </form>
+
+                    <!-- Social Media Icons (Using simple SVGs as FontAwesome is not loaded) -->
+                    <div class="flex space-x-4 mt-6">
+                        <a href="#" class="social-icon text-gray-400 hover:text-primary"><svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M22.245 4.908c-.66.29-1.365.485-2.094.576.758-.456 1.341-1.173 1.616-2.032-.708.42-1.49.722-2.327.888-.667-.71-1.617-1.154-2.673-1.154-2.022 0-3.662 1.64-3.662 3.662 0 .287.032.565.094.832-3.047-.153-5.748-1.61-7.556-3.84-2.036 3.49-3.267 7.555-3.267 11.95 0 2.257.604 4.39 1.666 6.195-.716.48-1.558.857-2.433 1.132 2.85 1.832 6.136 2.924 9.68 2.924 11.602 0 17.94-9.61 17.94-17.94 0-.274-.007-.54-.02-.806.776-.56 1.45-1.26 1.986-2.03z"></path></svg></a>
+                        <a href="#" class="social-icon text-gray-400 hover:text-primary"><svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M14.996 11.896l-.004-.001c-.13-.083-.298-.083-.43 0l-1.92 1.233-1.92-1.233c-.132-.083-.3-.083-.43 0l-.004.001c-.13.083-.205.22-.205.372v3.668c0 .285.23.515.515.515h3.832c.285 0 .515-.23.515-.515v-3.668c0-.152-.075-.29-.205-.372zm-2.992 5.379c-3.14 0-5.7-2.56-5.7-5.7s2.56-5.7 5.7-5.7 5.7 2.56 5.7 5.7-2.56 5.7-5.7 5.7zm0-10.379c-2.58 0-4.68 2.1-4.68 4.68s2.1 4.68 4.68 4.68 4.68-2.1 4.68-4.68-2.1-4.68-4.68-4.68z"></path></svg></a>
+                        <a href="#" class="social-icon text-gray-400 hover:text-primary"><svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 2C6.477 2 2 6.477 2 12c0 4.237 2.441 7.892 6 9.878v-7.142H6v-2.736h2v-2.1c0-1.985 1.203-3.078 2.993-3.078h2.007v2.736h-1.378c-.91 0-1.085.433-1.085 1.066v1.314h2.463l-.32 2.736H11v7.142c3.559-1.986 6-5.641 6-9.878 0-5.523-4.477-10-10-10z"></path></svg></a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Copyright and Legal -->
+            <div class="text-center pt-8">
+                <p class="text-gray-500 text-sm">&copy; 2025 AUCTIONSYSTEM. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Simple script to handle mobile menu toggle
+        function toggleMenu() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        }
+    </script>
+
+</body>
+</html> *@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AUCTIONSYSTEM - Bid on Your Favorite Items Today</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'primary': '#007bff',
+                        'secondary': '#6c757d',
+                        'accent': '#ffc107',
+                        'dark-bg': '#1f2937',
+                        'light-bg': '#f9fafb',
+                    },
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet">
+    <style>
+        html {
+            scroll-behavior: smooth;
+        }
+
+        .btn-hover {
+            transition: all 0.3s ease;
+        }
+
+            .btn-hover:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            }
+
+        .social-icon {
+            transition: transform 0.2s ease;
+        }
+
+            .social-icon:hover {
+                transform: scale(1.1);
+            }
+    </style>
+</head>
+<body class="font-sans text-gray-800">
+
+    <!-- Navbar -->
+    <header class="sticky top-0 z-50 bg-white shadow-lg">
+        <nav class="container mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between h-20">
+            <a href="/" class="text-3xl font-extrabold text-primary tracking-tight">AUCTIONSYSTEM</a>
+
+            <div class="hidden lg:flex flex-grow justify-center space-x-8">
+                <a href="/" class="text-gray-600 hover:text-primary transition duration-300">Home</a>
+                <a href="/Auction/Index" class="text-gray-600 hover:text-primary transition duration-300">Auctions</a>
+                <a href="/Auction/Create" class="text-gray-600 hover:text-primary transition duration-300">Create Auction</a>
+                <a href="#about" class="text-gray-600 hover:text-primary transition duration-300">About</a>
+                <a href="#contact" class="text-gray-600 hover:text-primary transition duration-300">Contact</a>
+            </div>
+
+            <div class="flex items-center space-x-4">
+                <a href="/Account/Login" class="text-gray-600 hover:text-primary transition duration-300">Login</a>
+                <a href="/Account/Register" class="px-4 py-2 bg-primary text-white font-semibold rounded-lg hover:bg-blue-700 transition duration-300 btn-hover">Register</a>
+            </div>
+
+            <button class="lg:hidden text-gray-600 hover:text-primary ml-4" onclick="toggleMenu()">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path>
+                </svg>
+            </button>
+        </nav>
+
+        <div id="mobile-menu" class="lg:hidden hidden bg-white shadow-inner pb-4">
+            <a href="/" class="block px-4 py-2 text-gray-700 hover:bg-gray-100">Home</a>
+            <a href="/Auction/Index" class="block px-4 py-2 text-gray-700 hover:bg-gray-100">Auctions</a>
+            <a href="/Auction/Create" class="block px-4 py-2 text-gray-700 hover:bg-gray-100">Create Auction</a>
+            <a href="#about" class="block px-4 py-2 text-gray-700 hover:bg-gray-100">About</a>
+            <a href="#contact" class="block px-4 py-2 text-gray-700 hover:bg-gray-100">Contact</a>
+            <a href="/Account/Login" class="block px-4 py-2 text-gray-700 hover:bg-gray-100 mt-2 border-t">Login</a>
+            <a href="/Account/Register" class="block px-4 py-2 text-primary hover:bg-gray-100">Register</a>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="relative bg-dark-bg text-white py-20 md:py-32" style="background-image: url('https://placehold.co/1200x600/1f2937/ffffff?text=Auction+Background'); background-size: cover; background-position: center;">
+        <div class="absolute inset-0 bg-black opacity-60"></div>
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
+            <h1 class="text-4xl md:text-6xl font-extrabold mb-4 leading-tight">Bid on Your Favorite Items Today!</h1>
+            <p class="text-xl md:text-2xl text-gray-300 mb-8 max-w-3xl mx-auto">Discover unique treasures and set your own price in real-time, secured auctions.</p>
+            <div class="flex flex-col sm:flex-row justify-center space-y-4 sm:space-y-0 sm:space-x-6">
+                <a href="/Auction/Index" class="px-8 py-3 text-lg font-semibold bg-accent text-dark-bg rounded-lg hover:bg-yellow-400 transition duration-300 btn-hover shadow-lg">Explore Auctions</a>
+                <a href="/Auction/Create" class="px-8 py-3 text-lg font-semibold bg-primary text-white border border-primary rounded-lg hover:bg-blue-700 transition duration-300 btn-hover shadow-lg">Create Auction</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works / About -->
+    <section id="about" class="py-16 bg-light-bg">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <h2 class="text-3xl font-bold text-center mb-12">Simple Steps to Start Bidding</h2>
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-10">
+                <!-- Step 1 -->
+                <div class="text-center p-6 bg-white rounded-xl shadow-md transition duration-300 hover:shadow-xl">
+                    <div class="text-primary mb-4">
+                        <svg class="w-12 h-12 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM12 17H5a2 2 0 00-2 2v2h18v-2a2 2 0 00-2-2h-5z"></path></svg>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-3">1. Register</h3>
+                    <p class="text-gray-600">Create your free account to start bidding or selling.</p>
+                </div>
+                <!-- Step 2 -->
+                <div class="text-center p-6 bg-white rounded-xl shadow-md transition duration-300 hover:shadow-xl">
+                    <div class="text-primary mb-4">
+                        <svg class="w-12 h-12 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-3">2. Browse Auctions</h3>
+                    <p class="text-gray-600">Filter and explore live auctions across all categories.</p>
+                </div>
+                <!-- Step 3 -->
+                <div class="text-center p-6 bg-white rounded-xl shadow-md transition duration-300 hover:shadow-xl">
+                    <div class="text-primary mb-4">
+                        <svg class="w-12 h-12 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2l-2 4h10l-2-4h2a2 2 0 002-2V9z"></path></svg>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-3">3. Place Your Bid</h3>
+                    <p class="text-gray-600">Submit your bid and let our system handle the rest.</p>
+                </div>
+                <!-- Step 4 -->
+                <div class="text-center p-6 bg-white rounded-xl shadow-md transition duration-300 hover:shadow-xl">
+                    <div class="text-primary mb-4">
+                        <svg class="w-12 h-12 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-3">4. Win & Checkout</h3>
+                    <p class="text-gray-600">Complete your transaction securely after winning your item.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Auctions Section -->
+    <section class="py-16">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <h2 class="text-3xl font-bold text-center mb-10">Live Auctions Ending Soon</h2>
+
+            <!-- Auction Grid (Use MVC loop later) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
+                <!-- Example Card -->
+                <div class="bg-white rounded-xl shadow-lg overflow-hidden border border-gray-200 hover:shadow-2xl transition duration-300">
+                    <img src="https://placehold.co/600x400/007bff/ffffff?text=Vintage+Watch" alt="Vintage Watch" class="w-full h-48 object-cover">
+                    <div class="p-4">
+                        <h3 class="text-xl font-semibold text-gray-900 truncate mb-2">Classic Chronometer Watch</h3>
+                        <p class="text-sm text-gray-500 mb-3">Time left: <span class="font-bold text-red-500">01h 30m 15s</span></p>
+                        <div class="flex justify-between items-center mb-4">
+                            <span class="text-lg font-bold text-primary">Current Bid: $5,120</span>
+                        </div>
+                        <a href="/Auction/Details/1" class="w-full inline-block py-2 bg-accent text-dark-bg font-semibold rounded-lg hover:bg-yellow-400 transition duration-300 btn-hover text-center">Bid Now</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-center mt-12">
+                <a href="/Auction/Index" class="px-8 py-4 text-lg font-semibold bg-primary text-white rounded-lg hover:bg-blue-700 transition duration-300 btn-hover shadow-md">View All Auctions</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-dark-bg text-white py-12" id="contact">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-8 border-b border-gray-700 pb-8 mb-8">
+                <div>
+                    <h4 class="text-2xl font-extrabold text-primary mb-3">AUCTIONSYSTEM</h4>
+                    <p class="text-gray-400 text-sm">Real-time auctions, secure transactions, and verified users.</p>
+                </div>
+                <div>
+                    <h5 class="font-bold text-lg mb-4">Quick Links</h5>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><a href="/" class="hover:text-white transition duration-200">Home</a></li>
+                        <li><a href="/Auction/Index" class="hover:text-white transition duration-200">Live Auctions</a></li>
+                        <li><a href="#about" class="hover:text-white transition duration-200">How It Works</a></li>
+                        <li><a href="/Home/Privacy" class="hover:text-white transition duration-200">Privacy Policy</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h5 class="font-bold text-lg mb-4">Support</h5>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><a href="#contact" class="hover:text-white transition duration-200">Contact Us</a></li>
+                        <li><a href="#" class="hover:text-white transition duration-200">FAQ</a></li>
+                        <li><a href="#" class="hover:text-white transition duration-200">Terms of Service</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h5 class="font-bold text-lg mb-4">Stay Connected</h5>
+                    <form>
+                        <input type="email" placeholder="Your Email" class="w-full p-2 rounded-lg bg-gray-700 border border-gray-600 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary mb-3">
+                        <button type="submit" class="w-full py-2 bg-primary rounded-lg font-semibold hover:bg-blue-600 transition duration-300">Subscribe</button>
+                    </form>
+                </div>
+            </div>
+            <div class="text-center pt-8">
+                <p class="text-gray-500 text-sm">&copy; 2025 AUCTIONSYSTEM. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        function toggleMenu() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        }
+    </script>
+
+</body>
+</html>

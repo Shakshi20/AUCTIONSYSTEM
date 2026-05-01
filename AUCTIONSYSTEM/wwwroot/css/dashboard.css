@@ -1,0 +1,161 @@
+﻿/* --- dashboard.css: Styles specific to the User Dashboard --- */
+
+/* --- Layout and Header --- */
+.dashboard-wrapper {
+    padding: 20px;
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+.dashboard-header {
+    margin-bottom: 30px;
+    border-bottom: 2px solid #eee;
+    padding-bottom: 10px;
+}
+
+/* --- Metrics Cards --- */
+.overview-metrics {
+    display: flex;
+    gap: 20px;
+    margin-bottom: 40px;
+}
+
+.metric-card {
+    flex: 1;
+    background: white;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    text-align: center;
+    transition: transform 0.2s;
+}
+
+    .metric-card:hover {
+        transform: translateY(-3px);
+    }
+
+    .metric-card h2 {
+        font-size: 2.5rem;
+        color: #007bff; /* Primary Blue */
+        margin-bottom: 5px;
+    }
+
+    .metric-card.winning h2 {
+        color: #28a745;
+    }
+    /* Success Green */
+    .metric-card.selling h2 {
+        color: #ffc107;
+    }
+    /* Warning Yellow */
+
+    .metric-card i {
+        font-size: 1.5rem;
+        color: #6c757d;
+        margin-bottom: 10px;
+    }
+
+/* --- Tabs Styling --- */
+.tabs {
+    margin-bottom: 20px;
+}
+
+.tab-btn {
+    padding: 10px 15px;
+    border: none;
+    background: #e9ecef;
+    cursor: pointer;
+    margin-right: 5px;
+    border-radius: 5px 5px 0 0;
+    font-weight: bold;
+}
+
+    .tab-btn.active {
+        background: white;
+        border-bottom: 3px solid #007bff;
+        color: #007bff;
+    }
+
+    .tab-btn.alert {
+        color: #dc3545;
+    }
+
+    .tab-btn.win {
+        color: #28a745;
+    }
+
+/* --- Table Styling --- */
+.bids-table-container {
+    background: white;
+    padding: 15px;
+    border-radius: 8px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th, td {
+    padding: 12px 15px;
+    text-align: left;
+    border-bottom: 1px solid #dee2e6;
+}
+
+thead th {
+    background-color: #f8f9fa;
+    font-size: 0.9rem;
+}
+
+/* Row Highlights */
+.status-outbid {
+    background-color: #f8d7da;
+}
+/* Light Red */
+.status-win-current {
+    background-color: #d4edda;
+}
+/* Light Green */
+
+/* Status Badges & Buttons */
+.status-badge {
+    padding: 4px 8px;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    font-weight: bold;
+}
+
+    .status-badge.win {
+        background-color: #28a745;
+        color: white;
+    }
+
+    .status-badge.outbid {
+        background-color: #dc3545;
+        color: white;
+    }
+
+.btn {
+    padding: 8px 15px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.btn-increase {
+    background-color: #007bff;
+    color: white;
+}
+
+.btn-re-bid {
+    background-color: #dc3545;
+    color: white;
+}
+
+.btn-checkout {
+    background-color: #28a745;
+    color: white;
+}

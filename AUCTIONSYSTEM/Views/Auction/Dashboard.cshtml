@@ -1,0 +1,56 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@{
+}
+@{
+    // This is the Razor syntax for ASP.NET Core views.
+    // It specifies the layout file where the main navigation/footer lives.
+    ViewData["Title"] = "User Dashboard";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="dashboard-wrapper">
+    <header class="dashboard-header">
+        <h1>Welcome back, @User.Identity.Name!</h1>
+    </header>
+
+    <section class="overview-metrics">
+        <div class="metric-card"><i class="fas fa-hand-lizard"></i> <h2 id="activeBidsCount">0</h2> <p>Active Bids</p></div>
+        <div class="metric-card winning"><i class="fas fa-trophy"></i> <h2 id="auctionsWonCount">0</h2> <p>Auctions Won</p></div>
+        <div class="metric-card selling"><i class="fas fa-box-open"></i> <h2 id="activeListingsCount">0</h2> <p>Active Listings</p></div>
+        <div class="metric-card"><i class="fas fa-heart"></i> <h2 id="watchlistCount">0</h2> <p>Watchlist Items</p></div>
+    </section>
+
+    <section id="bids-section">
+        <h2>🔨 My Active Bids & Wins</h2>
+
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="active">All Active Bids</button>
+            <button class="tab-btn alert" data-tab="outbid">🚨 Outbid (<span id="outbid-count">0</span>)</button>
+            <button class="tab-btn win" data-tab="checkout">🎉 Awaiting Checkout (<span id="checkout-count">0</span>)</button>
+        </div>
+
+        <div class="bids-table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Item</th>
+                        <th>Your Bid</th>
+                        <th>Current High Bid</th>
+                        <th>Status</th>
+                        <th>Time Remaining</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="bids-table-body">
+                    <tr><td colspan="6" class="loading-state">Loading your bids...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
+
+@section Scripts {
+    <script src="~/js/dashboard.js"></script>
+}

@@ -1,0 +1,495 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title></title>
+</head>
+<body>
+
+    <!-- FIREBASE SCRIPTS -->
+    <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, addDoc, setDoc, onSnapshot, collection, query, where, getDocs, updateDoc, serverTimestamp, runTransaction, setLogLevel } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // IMPORTANT: Global variables from Canvas environment
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-auction-app';
+    const firebaseConfig = JSON.parse(typeof __firebase_config !== 'undefined' ? __firebase_config : '{}');
+    const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+
+    // Global variables for Firebase services and user state
+    let app;
+    let db;
+    let auth;
+    let currentUserId = null;
+    let isAuthReady = false;
+
+    // Constants for Firestore paths
+    const PUBLIC_COLLECTION_PATH = `/artifacts/${appId}/public/data/items`;
+
+    // Utility: Show Toast Notification
+    window.showNotification = (message, type = 'success') => {
+        const container = document.getElementById('notification-container');
+        const color = type === 'success' ? 'bg-green-500' : 'bg-red-500';
+        const notification = document.createElement('div');
+        notification.className = `${color} text-white p-4 rounded-lg shadow-lg mb-3 max-w-xs transition-opacity duration-300`;
+        notification.textContent = message;
+        container.appendChild(notification);
+
+        // Hide after 4 seconds
+        setTimeout(() => {
+            notification.style.opacity = '0';
+            notification.addEventListener('transitionend', () => notification.remove());
+        }, 4000);
+    };
+
+    // ----------------------------------------------------
+    // 1. FIREBASE INITIALIZATION AND AUTHENTICATION
+    // ----------------------------------------------------
+
+    const initFirebase = async () => {
+        try {
+            if (Object.keys(firebaseConfig).length === 0) {
+                console.error("Firebase configuration is missing or empty.");
+                document.getElementById('auth-status').textContent = "Error: Firebase config missing. Cannot run.";
+                return;
+            }
+
+            app = initializeApp(firebaseConfig);
+            db = getFirestore(app);
+            auth = getAuth(app);
+            setLogLevel('error'); // Adjust log level for cleaner console
+
+            // 1. Authenticate the user
+            if (initialAuthToken) {
+                await signInWithCustomToken(auth, initialAuthToken);
+            } else {
+                await signInAnonymously(auth);
+            }
+
+            // 2. Listen for auth state change
+            onAuthStateChanged(auth, (user) => {
+                isAuthReady = true;
+                if (user) {
+                    currentUserId = user.uid;
+                    document.getElementById('auth-status').innerHTML = `
+                        Logged in as: <span class="font-mono text-xs bg-gray-200 px-2 py-1 rounded-full">${currentUserId}</span>
+                    `;
+                    console.log("User authenticated with ID:", currentUserId);
+                    // Start listening to data once authenticated
+                    startRealtimeAuctionListener();
+                } else {
+                    currentUserId = null;
+                    document.getElementById('auth-status').textContent = "Not authenticated.";
+                }
+            });
+
+        } catch (error) {
+            console.error("Firebase initialization failed:", error);
+            document.getElementById('auth-status').textContent = "Error during Firebase setup: " + error.message;
+        }
+    };
+
+    // ----------------------------------------------------
+    // 2. AUCTION DATA MANAGEMENT (Firestore)
+    // ----------------------------------------------------
+
+    // Listen for real-time updates to all auction items
+    const startRealtimeAuctionListener = () => {
+        if (!db || !isAuthReady) return;
+
+        const itemsRef = collection(db, PUBLIC_COLLECTION_PATH);
+        const q = query(itemsRef, where("isActive", "==", true)); // Only show active auctions
+
+        onSnapshot(q, (snapshot) => {
+            const items = [];
+            snapshot.forEach(doc => {
+                const data = doc.data();
+                items.push({ id: doc.id, ...data });
+            });
+            renderAuctionList(items);
+        }, (error) => {
+            console.error("Error fetching auction items:", error);
+            showNotification("Failed to load auctions: " + error.message, 'error');
+        });
+    };
+
+    // Create a new auction item
+    window.createAuctionItem = async (name, description, startingPrice, auctionEndTime) => {
+        if (!currentUserId) {
+            showNotification("You must be logged in to create an auction.", 'error');
+            return;
+        }
+
+        const newPrice = parseFloat(startingPrice);
+        if (isNaN(newPrice) || newPrice <= 0) {
+            showNotification("Starting price must be a valid number greater than 0.", 'error');
+            return;
+        }
+        if (new Date(auctionEndTime) <= new Date()) {
+            showNotification("Auction end time must be in the future.", 'error');
+            return;
+        }
+
+        try {
+            const itemsRef = collection(db, PUBLIC_COLLECTION_PATH);
+            await addDoc(itemsRef, {
+                name,
+                description,
+                startingPrice: newPrice,
+                currentBid: newPrice, // Current bid starts at the starting price
+                imageUrl: `https://placehold.co/400x250/333333/ffffff?text=${encodeURIComponent(name.substring(0, 15))}`,
+                auctionEndTime: new Date(auctionEndTime).getTime(), // Store as timestamp
+                sellerId: currentUserId,
+                winnerId: null,
+                isActive: true,
+                createdAt: serverTimestamp()
+            });
+
+            showNotification(`Auction for "${name}" created successfully!`);
+            closeCreateModal();
+
+        } catch (error) {
+            console.error("Error creating item:", error);
+            showNotification("Failed to create auction: " + error.message, 'error');
+        }
+    };
+
+    // Place a bid using a transaction for atomic update
+    window.placeBid = async (itemId, bidAmount) => {
+        if (!currentUserId) {
+            showNotification("Please wait for authentication to complete.", 'error');
+            return;
+        }
+
+        const itemRef = doc(db, PUBLIC_COLLECTION_PATH, itemId);
+        const amount = parseFloat(bidAmount);
+
+        if (isNaN(amount) || amount <= 0) {
+            showNotification("Invalid bid amount.", 'error');
+            return;
+        }
+
+        try {
+            await runTransaction(db, async (transaction) => {
+                const itemDoc = await transaction.get(itemRef);
+
+                if (!itemDoc.exists()) {
+                    throw new Error("Item not found.");
+                }
+
+                const itemData = itemDoc.data();
+                const now = new Date().getTime();
+
+                if (itemData.auctionEndTime < now) {
+                    throw new Error("Auction has ended.");
+                }
+
+                if (amount <= itemData.currentBid) {
+                    throw new Error(`Your bid must be higher than the current bid ($${itemData.currentBid.toFixed(2)}).`);
+                }
+
+                if (currentUserId === itemData.sellerId) {
+                    throw new Error("You cannot bid on your own item.");
+                }
+
+                // 1. Update the Item (CurrentBid and Winner)
+                transaction.update(itemRef, {
+                    currentBid: amount,
+                    winnerId: currentUserId
+                });
+
+                // 2. Log the bid (Optional: keeping it simple by just updating the item for the live demo)
+                // If we were using a separate Bids collection, we'd add it here.
+
+            });
+
+            showNotification(`Bid of $${amount.toFixed(2)} placed successfully!`);
+            closeDetailsModal();
+
+        } catch (e) {
+            console.error("Bid transaction failed:", e);
+            showNotification(e.message, 'error');
+        }
+    };
+
+
+    // ----------------------------------------------------
+    // 3. UI RENDERING AND LOGIC
+    // ----------------------------------------------------
+
+    const formatTimeLeft = (endTime) => {
+        const now = new Date().getTime();
+        const distance = endTime - now;
+
+        if (distance < 0) {
+            return 'AUCTION ENDED';
+        }
+
+        const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+        const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+        const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+        const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+        let parts = [];
+        if (days > 0) parts.push(`${days}d`);
+        if (hours > 0) parts.push(`${hours}h`);
+        if (minutes > 0) parts.push(`${minutes}m`);
+        if (days === 0 && hours === 0 && minutes === 0 && seconds >= 0) parts.push(`${seconds}s`);
+
+        return parts.length > 0 ? parts.join(' ') : 'Ending Now';
+    };
+
+    // Render the main list of auction items
+    const renderAuctionList = (items) => {
+        const listContainer = document.getElementById('auction-list');
+        listContainer.innerHTML = ''; // Clear previous content
+
+        if (items.length === 0) {
+            listContainer.innerHTML = '<p class="text-center text-gray-500 col-span-full">No active auctions found. Start one above!</p>';
+            return;
+        }
+
+        items.sort((a, b) => a.auctionEndTime - b.auctionEndTime).forEach(item => {
+            const timeLeft = formatTimeLeft(item.auctionEndTime);
+            const isEnded = timeLeft === 'AUCTION ENDED';
+
+            const cardHtml = `
+                <div class="card bg-white rounded-xl shadow-lg overflow-hidden border-t-4 ${isEnded ? 'border-red-500 opacity-70' : 'border-blue-500'}" onclick="openDetailsModal('${item.id}', ${item.auctionEndTime})">
+                    <img src="${item.imageUrl}" alt="${item.name}" class="w-full h-40 object-cover bg-gray-100" onerror="this.onerror=null;this.src='https://placehold.co/400x250/cccccc/333333?text=No+Image';">
+                    <div class="p-5">
+                        <h3 class="text-xl font-semibold text-gray-800 truncate">${item.name}</h3>
+                        <p class="text-sm text-gray-500 mt-1 mb-3">${item.description.substring(0, 50)}...</p>
+
+                        <div class="flex justify-between items-center mb-4 border-t pt-3">
+                            <div>
+                                <p class="text-xs text-gray-500 uppercase">Current Bid</p>
+                                <p class="text-2xl font-bold text-green-600">$${item.currentBid.toFixed(2)}</p>
+                            </div>
+                            <div>
+                                <p class="text-xs text-gray-500 uppercase">Time Left</p>
+                                <p class="text-lg font-bold ${isEnded ? 'text-red-600' : 'text-yellow-600'}">${timeLeft}</p>
+                            </div>
+                        </div>
+
+                        <button class="w-full py-2 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition duration-150 ${isEnded ? 'opacity-50 cursor-not-allowed' : ''}" ${isEnded ? 'disabled' : ''}>
+                            ${isEnded ? 'View Results' : 'Place Bid'}
+                        </button>
+                    </div>
+                </div>
+            `;
+            listContainer.innerHTML += cardHtml;
+        });
+    };
+
+
+
+    // Open the bidding/details modal
+    window.openDetailsModal = async (itemId, auctionEndTime) => {
+        const modal = document.getElementById('details-modal');
+        const content = document.getElementById('details-content');
+        content.innerHTML = '<div class="text-center py-10"><div class="animate-spin rounded-full h-10 w-10 border-b-2 border-gray-900 mx-auto"></div><p class="mt-4">Loading Item Details...</p></div>';
+        modal.classList.remove('hidden');
+
+        // Use onSnapshot to get real-time updates for the single item
+        const itemRef = doc(db, PUBLIC_COLLECTION_PATH, itemId);
+
+        // Set up a listener for the single item
+        const unsubscribe = onSnapshot(itemRef, (docSnap) => {
+            if (docSnap.exists()) {
+                const item = { id: docSnap.id, ...docSnap.data() };
+                renderDetailsContent(item, unsubscribe);
+            } else {
+                content.innerHTML = '<div class="text-center py-10 text-red-600">Auction item not found or has been removed.</div>';
+                // The main listener in renderDetailsContent will handle automatic closing
+            }
+        }, (error) => {
+            console.error("Error fetching item details:", error);
+            showNotification("Failed to load details: " + error.message, 'error');
+            closeDetailsModal();
+        });
+
+        // Store the unsubscribe function globally to clean it up when closing the modal
+        window.currentDetailsUnsubscribe = unsubscribe;
+    };
+
+    // Render the detailed item content (called by the listener)
+    const renderDetailsContent = (item, unsubscribe) => {
+        const content = document.getElementById('details-content');
+        const now = new Date().getTime();
+        const isEnded = item.auctionEndTime < now;
+
+        // Timer display logic
+        let timerHtml = '';
+        let interval = setInterval(() => {
+            const timeLeftStr = formatTimeLeft(item.auctionEndTime);
+            if (document.getElementById('timer-display')) {
+                document.getElementById('timer-display').textContent = timeLeftStr;
+            }
+            if (timeLeftStr === 'AUCTION ENDED') {
+                clearInterval(interval);
+                // Force a re-render to show the Winner/End status
+                // Only re-render if the item is still active in the database
+                if (item.isActive) {
+                     // A common scenario for a full app is to run a finalization function here.
+                     // For this demo, we'll just show the final state.
+                    renderDetailsContent({ ...item, isActive: false }, unsubscribe);
+                }
+            }
+        }, 1000);
+
+        // Cleanup function for when the modal is closed
+        window.currentDetailsUnsubscribeCleanup = () => {
+            if (unsubscribe) unsubscribe();
+            clearInterval(interval);
+        };
+
+        const isCurrentUserWinner = item.winnerId === currentUserId;
+        const isCurrentUserSeller = item.sellerId === currentUserId;
+
+        let statusMessage = '';
+        let bidFormHtml = '';
+
+        if (isEnded) {
+            if (item.winnerId) {
+                statusMessage = `
+                    <p class="text-2xl font-bold text-green-700 mt-4">
+                        ${isCurrentUserWinner ? 'YOU WON!' : 'SOLD!'}
+                    </p>
+                    <p class="text-gray-600 text-lg">Winning Bid: $${item.currentBid.toFixed(2)}</p>
+                `;
+            } else {
+                statusMessage = '<p class="text-2xl font-bold text-red-700 mt-4">AUCTION ENDED - No Winner</p>';
+            }
+        } else {
+            if (isCurrentUserSeller) {
+                statusMessage = '<p class="text-lg font-semibold text-blue-600 mt-4">This is your item. You cannot bid.</p>';
+                bidFormHtml = '';
+            } else if (item.winnerId === currentUserId) {
+                statusMessage = '<p class="text-lg font-semibold text-green-600 mt-4">You are the current highest bidder!</p>';
+                bidFormHtml = generateBidForm(item);
+            } else {
+                statusMessage = `<p class="text-lg font-semibold text-gray-600 mt-4">Current High Bidder: ${item.winnerId ? item.winnerId.substring(0, 8) + '...' : 'None'}</p>`;
+                bidFormHtml = generateBidForm(item);
+            }
+        }
+
+        content.innerHTML = `
+            <div class="flex justify-between items-start border-b pb-4 mb-4">
+                <div>
+                    <h2 class="text-3xl font-extrabold text-gray-900">${item.name}</h2>
+                    <p class="text-sm text-gray-500">Listed by: ${item.sellerId.substring(0, 8)}...</p>
+                </div>
+                <div class="text-right">
+                    <p class="text-xs uppercase text-gray-500">Time Remaining</p>
+                    <p id="timer-display" class="text-2xl font-bold text-yellow-600">${isEnded ? 'AUCTION ENDED' : formatTimeLeft(item.auctionEndTime)}</p>
+                </div>
+            </div>
+
+            <div class="mb-6">
+                <img src="${item.imageUrl}" alt="${item.name}" class="w-full h-64 object-cover rounded-lg shadow-inner bg-gray-100 mb-4" onerror="this.onerror=null;this.src='https://placehold.co/400x250/cccccc/333333?text=No+Image';">
+                <p class="text-gray-700 leading-relaxed">${item.description}</p>
+            </div>
+
+            <div class="bg-gray-100 p-4 rounded-lg flex justify-between items-center mb-6">
+                <div>
+                    <p class="text-sm text-gray-600">Starting Price</p>
+                    <p class="text-lg font-semibold">$${item.startingPrice.toFixed(2)}</p>
+                </div>
+                <div>
+                    <p class="text-sm text-gray-600">Current Bid</p>
+                    <p class="text-4xl font-extrabold text-blue-700">$${item.currentBid.toFixed(2)}</p>
+                </div>
+            </div>
+
+            ${statusMessage}
+
+            ${bidFormHtml}
+
+            <button onclick="closeDetailsModal()" class="mt-6 w-full bg-gray-500 text-white font-semibold py-3 rounded-lg hover:bg-gray-600 transition duration-150">Close</button>
+        `;
+    };
+
+    // Generate the bid form
+    const generateBidForm = (item) => {
+        const nextMinBid = (item.currentBid + 0.01).toFixed(2);
+        return `
+            <form onsubmit="handleBidSubmit(event, '${item.id}', ${item.currentBid})" class="mt-6 bg-blue-50 p-4 rounded-lg border border-blue-200">
+                <label for="bidAmount" class="block text-md font-bold text-blue-800 mb-2">Place Your Bid</label>
+                <div class="flex space-x-3">
+                    <input
+                        type="number"
+                        id="bidAmount"
+                        name="bidAmount"
+                        min="${nextMinBid}"
+                        step="0.01"
+                        value="${nextMinBid}"
+                        required
+                        class="flex-grow p-3 border-2 border-blue-400 rounded-lg text-lg bid-input focus:ring-blue-500 focus:border-blue-500"
+                        placeholder="Min: $${nextMinBid}"
+                    />
+                    <button type="submit" class="bg-blue-600 text-white font-semibold py-3 px-6 rounded-lg shadow-md hover:bg-blue-700 transition duration-150">
+                        BID!
+                    </button>
+                </div>
+                <p class="text-xs text-gray-600 mt-2">Minimum required bid: $${nextMinBid}</p>
+            </form>
+        `;
+    };
+
+    // Handle the bid form submission
+    window.handleBidSubmit = (event, itemId, currentBid) => {
+        event.preventDefault();
+        const form = event.target;
+        const bidAmount = form.elements['bidAmount'].value;
+
+        // Basic client-side validation
+        if (parseFloat(bidAmount) <= currentBid) {
+            showNotification(`Your bid must be higher than the current bid ($${currentBid.toFixed(2)}).`, 'error');
+            return;
+        }
+
+        placeBid(itemId, bidAmount);
+    };
+
+    // Open the create auction modal
+    window.openCreateModal = () => {
+        if (!currentUserId) {
+             showNotification("Please wait for authentication to complete.", 'error');
+             return;
+        }
+        document.getElementById('create-modal').classList.remove('hidden');
+    };
+
+    // Close the create auction modal
+    window.closeCreateModal = () => {
+        document.getElementById('create-modal').classList.add('hidden');
+        document.getElementById('create-form').reset();
+    };
+
+    // Close the details/bidding modal
+    window.closeDetailsModal = () => {
+        document.getElementById('details-modal').classList.add('hidden');
+        // Cleanup the real-time listener and timer
+        if (window.currentDetailsUnsubscribeCleanup) {
+             window.currentDetailsUnsubscribeCleanup();
+        }
+    };
+
+    // Handle form submission for creating a new auction
+    document.getElementById('create-form').onsubmit = (event) => {
+        event.preventDefault();
+        const name = document.getElementById('itemName').value;
+        const description = document.getElementById('itemDescription').value;
+        const startingPrice = document.getElementById('startingPrice').value;
+        const endTime = document.getElementById('endTime').value;
+
+        createAuctionItem(name, description, startingPrice, endTime);
+    };
+
+    // Start the application
+    initFirebase();
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,325 @@
+﻿@* 
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+
+@{
+}
+@model AUCTIONSYSTEM.Models.Item
+
+<h2>Create Auction</h2>
+
+<form asp-action="Create" method="post">
+
+    <input asp-for="Name" placeholder="Item Name" class="form-control mb-2" required />
+
+    <textarea asp-for="Description" placeholder="Description" class="form-control mb-2"></textarea>
+
+    <input asp-for="StartingPrice" placeholder="Starting Price" class="form-control mb-2" required />
+
+    <input asp-for="ImageUrl" placeholder="Image URL" class="form-control mb-2" />
+
+    <button type="submit" class="btn btn-success mt-2">Create</button>
+
+</form> *@
+@* <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>List a New Auction Item</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Use Inter font -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6; /* Light gray background */
+        }
+        /* Custom scrollbar for aesthetic purposes */
+        textarea::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        textarea::-webkit-scrollbar-thumb {
+            background-color: #34d399;
+            border-radius: 4px;
+        }
+
+        textarea::-webkit-scrollbar-track {
+            background-color: #f0fdf4;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="flex justify-center items-start min-h-screen py-10 px-4">
+        <div class="w-full max-w-4xl">
+
+            <!-- Card Container -->
+            <div class="bg-white shadow-2xl rounded-xl overflow-hidden">
+
+                <!-- Card Header -->
+                <div class="bg-green-500 text-white p-6 sm:p-8 text-center rounded-t-xl">
+                    <h1 class="text-3xl sm:text-4xl font-extrabold mb-1">List a New Auction Item</h1>
+                    <p class="text-green-100 text-lg">Tell buyers about the fantastic item you're selling.</p>
+                </div>
+
+                <!-- Card Body (Form) -->
+                <div class="p-6 sm:p-10">
+
+                    <!-- Placeholder for Server-Side Errors (Mimicking asp-validation-summary) -->
+                    <div id="validation-summary" class="hidden bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded-md mb-6" role="alert">
+                        <strong class="font-bold">Error:</strong>
+                        <span class="block sm:inline">Please correct the highlighted fields below.</span>
+                    </div>
+
+                    <form asp-action="Create" method="post">
+
+                        <!-- Item Name -->
+                        <div class="mb-6">
+                            <label for="Name" class="block text-gray-700 text-lg font-semibold mb-2">Item Name <span class="text-red-500">*</span></label>
+                            <input type="text" id="Name" name="Name" placeholder="e.g., Rare 1950s Collector's Watch"
+                                   class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-green-500 focus:border-green-500 transition duration-150 text-lg" required>
+                            <p id="Name-error" class="text-red-500 text-sm mt-1 hidden">Item Name is required.</p>
+                        </div>
+
+                        <!-- Description -->
+                        <div class="mb-6">
+                            <label for="Description" class="block text-gray-700 text-lg font-semibold mb-2">Detailed Description</label>
+                            <textarea id="Description" name="Description" placeholder="Describe the item's condition, history, and key features."
+                                      rows="5" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-green-500 focus:border-green-500 transition duration-150"></textarea>
+                            <!-- Validation for description is often optional/length based, omitting basic client-side required validation here -->
+                        </div>
+
+                        <!-- Starting Price -->
+                        <div class="mb-6">
+                            <label for="StartingPrice" class="block text-gray-700 text-lg font-semibold mb-2">Starting Price ($) <span class="text-red-500">*</span></label>
+                            <input type="number" id="StartingPrice" name="StartingPrice" step="0.01" min="0.01" value="0.01"
+                                   placeholder="e.g., 50.00"
+                                   class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-green-500 focus:border-green-500 transition duration-150 text-lg" required>
+                            <p id="StartingPrice-error" class="text-red-500 text-sm mt-1 hidden">Starting Price must be a valid, positive number.</p>
+                            <div class="text-sm text-gray-500 mt-2">The minimum starting bid is $0.01.</div>
+                        </div>
+
+                        <!-- Image URL -->
+                        <div class="mb-8">
+                            <label for="ImageUrl" class="block text-gray-700 text-lg font-semibold mb-2">Image URL (Primary Photo)</label>
+                            <input type="url" id="ImageUrl" name="ImageUrl" placeholder="https://example.com/item-photo.jpg"
+                                   class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-green-500 focus:border-green-500 transition duration-150 text-lg">
+                            <p id="ImageUrl-error" class="text-red-500 text-sm mt-1 hidden">Please enter a valid URL (optional).</p>
+                        </div>
+
+                        <!-- Submit Button -->
+                        <div class="grid">
+                            <button type="submit" class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-3.5 px-4 rounded-xl text-xl transition duration-300 shadow-md hover:shadow-lg focus:outline-none focus:ring-4 focus:ring-green-500 focus:ring-opacity-50 flex items-center justify-center">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7.71 7.71a2.121 2.121 0 010 3L17.5 20.914a2.121 2.121 0 01-3 0l-7.71-7.71c-.184-.184-.302-.387-.352-.593A1.99 1.99 0 013 12V7a2 2 0 012-2h2zm.707 6.293a1 1 0 010-1.414 1 1 0 011.414 0l.5.5-1.914 1.914z" />
+                                </svg>
+                                Create Auction
+                            </button>
+                        </div>
+
+                        <div id="success-message" class="hidden text-center mt-6 bg-blue-100 border border-blue-400 text-blue-700 px-4 py-3 rounded-md">
+                            Form submitted successfully! (No actual server call was made).
+                        </div>
+
+                    </form>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        function showFieldError(id, message) {
+            const input = document.getElementById(id);
+            const errorElement = document.getElementById(id + '-error');
+            input.classList.add('border-red-500');
+            input.classList.remove('focus:border-green-500');
+            errorElement.textContent = message;
+            errorElement.classList.remove('hidden');
+        }
+
+        function clearFieldError(id) {
+            const input = document.getElementById(id);
+            const errorElement = document.getElementById(id + '-error');
+            input.classList.remove('border-red-500');
+            input.classList.add('focus:border-green-500');
+            errorElement.classList.add('hidden');
+        }
+
+        function validateForm(event) {
+            event.preventDefault(); // Prevent default submission
+            let isValid = true;
+            const form = event.target;
+            const validationSummary = document.getElementById('validation-summary');
+            document.getElementById('success-message').classList.add('hidden');
+
+            // 1. Validate Name
+            const nameInput = document.getElementById('Name');
+            if (!nameInput.value.trim()) {
+                showFieldError('Name', 'Item Name is required.');
+                isValid = false;
+            } else {
+                clearFieldError('Name');
+            }
+
+            // 2. Validate Starting Price
+            const priceInput = document.getElementById('StartingPrice');
+            const priceValue = parseFloat(priceInput.value);
+            if (isNaN(priceValue) || priceValue <= 0) {
+                showFieldError('StartingPrice', 'Starting Price must be greater than zero.');
+                isValid = false;
+            } else {
+                clearFieldError('StartingPrice');
+            }
+
+            // 3. Validate Image URL (if provided)
+            const imageUrlInput = document.getElementById('ImageUrl');
+            if (imageUrlInput.value.trim()) {
+                try {
+                    new URL(imageUrlInput.value);
+                    clearFieldError('ImageUrl');
+                } catch (e) {
+                    showFieldError('ImageUrl', 'Please enter a valid URL format.');
+                    isValid = false;
+                }
+            } else {
+                clearFieldError('ImageUrl');
+            }
+
+
+            if (!isValid) {
+                validationSummary.classList.remove('hidden');
+                // Scroll to the top to show the error summary
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                return false;
+            } else {
+                validationSummary.classList.add('hidden');
+
+                // Success action: Display success message and reset form
+                document.getElementById('success-message').classList.remove('hidden');
+                form.reset();
+
+                // In a real application, you would make an AJAX call here:
+                // console.log('Form data ready to be submitted to server:', {
+                //     name: nameInput.value,
+                //     description: document.getElementById('Description').value,
+                //     startingPrice: priceInput.value,
+                //     imageUrl: imageUrlInput.value,
+                // });
+
+                return true; // Although we prevent submission, return true for conceptual clarity
+            }
+        }
+    </script>
+
+</body>
+</html> *@
+@model AUCTIONSYSTEM.Models.Item
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>List a New Auction Item</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="flex justify-center items-start min-h-screen py-10 px-4">
+        <div class="w-full max-w-4xl">
+
+            <div class="bg-white shadow-2xl rounded-xl overflow-hidden">
+
+                <div class="bg-green-500 text-white p-6 sm:p-8 text-center rounded-t-xl">
+                    <h1 class="text-3xl sm:text-4xl font-extrabold mb-1">List a New Auction Item</h1>
+                    <p class="text-green-100 text-lg">Tell buyers about the fantastic item you're selling.</p>
+                </div>
+
+                <div class="p-6 sm:p-10">
+
+                    @* Display Server-side TempData Error Message (from the try-catch) *@
+                    @if (TempData["ErrorMessage"] != null)
+                    {
+                        <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded-md mb-6" role="alert">
+                            <strong class="font-bold">Error:</strong>
+                            <span class="block sm:inline">@TempData["ErrorMessage"]</span>
+                        </div>
+                    }
+
+                    @* Display Validation Summary *@
+                    <div asp-validation-summary="ModelOnly" class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded-md mb-6"></div>
+
+                    <form asp-action="Create" method="post" class="space-y-6">
+
+                        @Html.AntiForgeryToken()
+
+                        <div>
+                            <label asp-for="Name" class="block text-gray-700 font-semibold mb-2">Item Name <span class="text-red-500">*</span></label>
+                            <input asp-for="Name" placeholder="e.g., Rare 1950s Collector's Watch"
+                                   class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-green-500 focus:border-green-500 text-lg" />
+                            <span asp-validation-for="Name" class="text-red-500 text-sm"></span>
+                        </div>
+
+                        <div>
+                            <label asp-for="Description" class="block text-gray-700 font-semibold mb-2">Detailed Description</label>
+                            <textarea asp-for="Description" rows="5" placeholder="Describe the item's condition, history, and key features."
+                                      class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-green-500 focus:border-green-500 text-lg"></textarea>
+                            <span asp-validation-for="Description" class="text-red-500 text-sm"></span>
+                        </div>
+
+                        <div>
+                            <label asp-for="StartingPrice" class="block text-gray-700 font-semibold mb-2">Starting Price ($) <span class="text-red-500">*</span></label>
+                            <input asp-for="StartingPrice" type="number" step="0.01" min="0.01" placeholder="e.g., 50.00"
+                                   class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-green-500 focus:border-green-500 text-lg" />
+                            <span asp-validation-for="StartingPrice" class="text-red-500 text-sm"></span>
+                            <div class="text-sm text-gray-500 mt-1">The minimum starting bid is $0.01.</div>
+                        </div>
+
+                        @* // **CRITICAL FIX: Auction End Time added to the form**
+                        // This field is non-nullable in the DB, causing the save exception.
+                        *@
+                        <div>
+                            <label asp-for="AuctionEndTime" class="block text-gray-700 font-semibold mb-2">Auction End Time <span class="text-red-500">*</span></label>
+                            <input asp-for="AuctionEndTime" type="datetime-local"
+                                   class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-green-500 focus:border-green-500 text-lg"
+                                   value="@(DateTime.Now.AddDays(7).ToString("yyyy-MM-ddTHH:mm"))" required />
+                            <span asp-validation-for="AuctionEndTime" class="text-red-500 text-sm"></span>
+                            <div class="text-sm text-gray-500 mt-1">The date and time when the bidding will stop (default 7 days).</div>
+                        </div>
+
+                        <div>
+                            <label asp-for="ImageUrl" class="block text-gray-700 font-semibold mb-2">Image URL (Primary Photo)</label>
+                            <input asp-for="ImageUrl" placeholder="https://example.com/item-photo.jpg"
+                                   class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-green-500 focus:border-green-500 text-lg" />
+                            <span asp-validation-for="ImageUrl" class="text-red-500 text-sm"></span>
+                        </div>
+
+                        <button type="submit"
+                                class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-3.5 px-4 rounded-xl text-xl transition duration-300 shadow-md hover:shadow-lg focus:outline-none focus:ring-4 focus:ring-green-500 focus:ring-opacity-50">
+                            Create Auction
+                        </button>
+
+                    </form>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    @section Scripts {
+        <partial name="_ValidationScriptsPartial" />
+    }
+
+</body>
+</html>
